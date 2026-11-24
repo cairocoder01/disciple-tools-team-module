@@ -408,7 +408,9 @@ class Disciple_Tools_Team_Module_Base extends DT_Module_Base {
                 FROM $wpdb->p2p as user_team
                 JOIN $wpdb->p2p as team_posts on user_team.p2p_to=team_posts.p2p_from
                 WHERE user_team.p2p_from = %d
-            ", $contact_id));
+                AND user_team.p2p_type = %s
+                AND team_posts.p2p_type LIKE %s
+            ", $contact_id, self::post_type() . '_to_contacts', '%' . $wpdb->esc_like( '_to_' . self::post_type() )));
 
             // Check if current post_id is in user's list of accessible posts
             foreach ( $accessible_post_ids as $p2p ) {
