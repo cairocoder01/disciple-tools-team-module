@@ -45,6 +45,8 @@ class Disciple_Tools_Team_Module_Base extends DT_Module_Base {
 
         add_filter( 'dt_post_create_fields', array( $this, 'dt_post_create_fields' ), 50, 2 );
         add_filter( 'dt_post_update_fields', array( $this, 'dt_post_update_fields' ), 50, 4 );
+        add_filter( 'update_user_metadata', array( $this, 'dt_user_contact_link_guard' ), 10, 4 );
+        add_filter( 'add_user_metadata', array( $this, 'dt_user_contact_link_guard' ), 10, 4 );
 
         //list
         add_filter( 'dt_user_list_filters', array( $this, 'dt_user_list_filters' ), 100, 2 );
@@ -488,6 +490,34 @@ class Disciple_Tools_Team_Module_Base extends DT_Module_Base {
             "SELECT user_id FROM $wpdb->usermeta WHERE meta_key = %s AND meta_value = %s LIMIT 1",
             $wpdb->get_blog_prefix() . 'corresponds_to_contact', (string) $post_id
         ) );
+    }
+
+    /** Refuses to link a profile to a contact in teams the acting user has no permission over. */
+    public function dt_user_contact_link_guard( $check, $user_id, $meta_key, $meta_value ){
+        global $wpdb;
+        if ( $check !== null || $meta_key !== $wpdb->get_blog_prefix() . 'corresponds_to_contact' || !is_scalar( $meta_value ) ){
+            return $check;
+        }
+        $contact_id = (int) $meta_value;
+        if ( $contact_id < 1 || !get_current_user_id() || current_user_can( 'update_any_' . $this->post_type ) ){
+            return $check;
+        }
+        if ( (int) get_user_option( 'corresponds_to_contact', $user_id ) === $contact_id ){
+            return $check;
+        }
+        if ( (string) get_post_meta( $contact_id, 'corresponds_to_user', true ) === (string) $user_id && get_post_meta( $contact_id, 'type', true ) === 'user' ){
+            return $check;
+        }
+        $team_ids = $wpdb->get_col( $wpdb->prepare( "SELECT p2p_to FROM $wpdb->p2p WHERE p2p_type = %s AND p2p_from = %d", $this->post_type . '_to_contacts', $contact_id ) );
+        if ( $wpdb->last_error !== '' ){
+            return false;
+        }
+        foreach ( $team_ids as $team_id ){
+            if ( !DT_Posts::can_update( $this->post_type, (int) $team_id ) ){
+                return false;
+            }
+        }
+        return $check;
     }
 
     public static function dt_filter_get_viewable_compact( $result, $post_type, $search_string, $args ) {
