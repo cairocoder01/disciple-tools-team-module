@@ -44,6 +44,7 @@ class Disciple_Tools_Team_Module_Base extends DT_Module_Base {
         add_filter( 'dt_get_post_type_settings', array( $this, 'dt_get_post_type_settings' ), 20, 2 );
 
         add_filter( 'dt_post_create_fields', array( $this, 'dt_post_create_fields' ), 50, 2 );
+        add_filter( 'dt_post_update_fields', array( $this, 'dt_post_update_fields' ), 50, 4 );
 
         //list
         add_filter( 'dt_user_list_filters', array( $this, 'dt_user_list_filters' ), 100, 2 );
@@ -446,6 +447,47 @@ class Disciple_Tools_Team_Module_Base extends DT_Module_Base {
             $has_permission = self::can_view_update_post( $has_permission, $post_id );
         }
         return $has_permission;
+    }
+
+    /** Requires permission over the team to add a user's contact to it. */
+    public function dt_post_update_fields( $fields, $post_type, $post_id, $existing_post ){
+        $field_key = 'member_' . $this->post_type;
+        if ( $post_type !== 'contacts' || !get_current_user_id() || !isset( $fields[$field_key]['values'] ) || !is_array( $fields[$field_key]['values'] ) ){
+            return $fields;
+        }
+        if ( !self::is_user_contact( $post_id ) ){
+            return $fields;
+        }
+        $existing_team_ids = array();
+        foreach ( (array) ( is_array( $existing_post ) ? ( $existing_post[$field_key] ?? array() ) : array() ) as $existing_team ){
+            $existing_team_ids[] = (int) ( is_array( $existing_team ) ? ( $existing_team['ID'] ?? 0 ) : ( $existing_team->ID ?? 0 ) );
+        }
+        foreach ( $fields[$field_key]['values'] as $connection_value ){
+            if ( !isset( $connection_value['value'] ) || !empty( $connection_value['delete'] ) ){
+                continue;
+            }
+            $team_id = is_numeric( $connection_value['value'] ) ? (int) $connection_value['value'] : 0;
+            if ( $team_id && in_array( $team_id, $existing_team_ids, true ) ){
+                continue;
+            }
+            $allowed = $team_id ? DT_Posts::can_update( $this->post_type, $team_id ) : current_user_can( 'update_any_' . $this->post_type );
+            if ( !$allowed ){
+                return new WP_Error( __FUNCTION__, 'You do not have permission to add this contact to that team', array( 'status' => 403 ) );
+            }
+        }
+        return $fields;
+    }
+
+    /** Whether the contact belongs to a user. */
+    private static function is_user_contact( $post_id ){
+        global $wpdb;
+        if ( !empty( get_post_meta( $post_id, 'corresponds_to_user', true ) ) ){
+            return true;
+        }
+        return (bool) $wpdb->get_var( $wpdb->prepare(
+            "SELECT user_id FROM $wpdb->usermeta WHERE meta_key = %s AND meta_value = %s LIMIT 1",
+            $wpdb->get_blog_prefix() . 'corresponds_to_contact', (string) $post_id
+        ) );
     }
 
     public static function dt_filter_get_viewable_compact( $result, $post_type, $search_string, $args ) {
