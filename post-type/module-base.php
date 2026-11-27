@@ -47,6 +47,9 @@ class Disciple_Tools_Team_Module_Base extends DT_Module_Base {
         add_filter( 'dt_post_update_fields', array( $this, 'dt_post_update_fields' ), 50, 4 );
         add_filter( 'update_user_metadata', array( $this, 'dt_user_contact_link_guard' ), 10, 4 );
         add_filter( 'add_user_metadata', array( $this, 'dt_user_contact_link_guard' ), 10, 4 );
+        add_action( 'p2p_created_connection', array( $this, 'dt_mark_unmanaged_membership' ) );
+        add_filter( 'dt_post_create_fields', array( $this, 'dt_strip_membership_mark_on_create' ), 10, 2 );
+        add_filter( 'dt_post_update_fields', array( $this, 'dt_strip_membership_mark_on_update' ), 10, 4 );
 
         //list
         add_filter( 'dt_user_list_filters', array( $this, 'dt_user_list_filters' ), 100, 2 );
@@ -250,6 +253,10 @@ class Disciple_Tools_Team_Module_Base extends DT_Module_Base {
             'from' => $contact_id,
         ));
 
+        $connections = array_filter( $connections, function ( $connection ) {
+            return empty( p2p_get_meta( $connection->p2p_id, 'dt_membership_unmanaged', false ) );
+        } );
+
         $team_ids = array_map( function ( $connection ) {
             return $connection->p2p_to;
         }, $connections );
@@ -278,6 +285,7 @@ class Disciple_Tools_Team_Module_Base extends DT_Module_Base {
             JOIN $wpdb->postmeta pm ON (pm.post_id=p2p2.p2p_from AND meta_key='corresponds_to_user')
             WHERE p2p.p2p_type = CONCAT(%s, '_to_teams')
             AND pm.meta_value = %d
+            AND NOT EXISTS ( SELECT 1 FROM $wpdb->p2pmeta um WHERE um.p2p_id = p2p2.p2p_id AND um.meta_key = 'dt_membership_unmanaged' )
         ", $post_type, self::post_type() . '_to_contacts', $post_type, $current_user ) );
 
         return $results;
@@ -413,6 +421,7 @@ class Disciple_Tools_Team_Module_Base extends DT_Module_Base {
                 WHERE user_team.p2p_from = %d
                 AND user_team.p2p_type = %s
                 AND team_posts.p2p_type LIKE %s
+                AND NOT EXISTS ( SELECT 1 FROM $wpdb->p2pmeta um WHERE um.p2p_id = user_team.p2p_id AND um.meta_key = 'dt_membership_unmanaged' )
             ", $contact_id, self::post_type() . '_to_contacts', '%' . $wpdb->esc_like( '_to_' . self::post_type() )));
 
             // Check if current post_id is in user's list of accessible posts
@@ -490,6 +499,46 @@ class Disciple_Tools_Team_Module_Base extends DT_Module_Base {
             "SELECT user_id FROM $wpdb->usermeta WHERE meta_key = %s AND meta_value = %s LIMIT 1",
             $wpdb->get_blog_prefix() . 'corresponds_to_contact', (string) $post_id
         ) );
+    }
+
+    private function strip_membership_mark( $fields, $post_type ){
+        $keys = [];
+        if ( $post_type === 'contacts' ){
+            $keys[] = 'member_teams';
+        }
+        if ( $post_type === $this->post_type ){
+            $keys[] = 'members';
+        }
+        foreach ( $keys as $key ){
+            if ( isset( $fields[$key]['values'] ) && is_array( $fields[$key]['values'] ) ){
+                foreach ( $fields[$key]['values'] as $i => $value ){
+                    if ( is_array( $value ) && isset( $value['meta'] ) ){
+                        unset( $fields[$key]['values'][$i]['meta'] );
+                    }
+                }
+            }
+        }
+        return $fields;
+    }
+    public function dt_strip_membership_mark_on_create( $fields, $post_type ){
+        return is_array( $fields ) ? $this->strip_membership_mark( $fields, $post_type ) : $fields;
+    }
+    public function dt_strip_membership_mark_on_update( $fields, $post_type, $post_id, $existing_post = null ){
+        return is_array( $fields ) ? $this->strip_membership_mark( $fields, $post_type ) : $fields;
+    }
+
+    /** Marks a membership written without permission over the team; a marked membership grants no team access. */
+    public function dt_mark_unmanaged_membership( $p2p_id ){
+        $connection = p2p_get_connection( $p2p_id );
+        if ( !$connection || $connection->p2p_type !== $this->post_type . '_to_contacts' ){
+            return;
+        }
+        if ( !get_current_user_id() || current_user_can( 'update_any_' . $this->post_type ) ){
+            return;
+        }
+        if ( !DT_Posts::can_update( $this->post_type, (int) $connection->p2p_to ) ){
+            p2p_update_meta( $p2p_id, 'dt_membership_unmanaged', 1 );
+        }
     }
 
     /** Refuses to link a profile to a contact in teams the acting user has no permission over. */
