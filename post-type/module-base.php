@@ -271,11 +271,11 @@ class Disciple_Tools_Team_Module_Base extends DT_Module_Base {
             SELECT count(p2p.p2p_to)
             FROM $wpdb->p2p p2p
             JOIN $wpdb->posts p ON (p.ID = p2p.p2p_to AND p.post_type = %s AND p.post_status = 'publish')
-            JOIN $wpdb->p2p p2p2 ON (p2p.p2p_from = p2p2.p2p_to)
+            JOIN $wpdb->p2p p2p2 ON (p2p.p2p_from = p2p2.p2p_to AND p2p2.p2p_type = %s)
             JOIN $wpdb->postmeta pm ON (pm.post_id=p2p2.p2p_from AND meta_key='corresponds_to_user')
             WHERE p2p.p2p_type = CONCAT(%s, '_to_teams')
             AND pm.meta_value = %d
-        ", $post_type, $post_type, $current_user ) );
+        ", $post_type, self::post_type() . '_to_contacts', $post_type, $current_user ) );
 
         return $results;
     }
