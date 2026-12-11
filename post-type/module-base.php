@@ -44,6 +44,12 @@ class Disciple_Tools_Team_Module_Base extends DT_Module_Base {
         add_filter( 'dt_get_post_type_settings', array( $this, 'dt_get_post_type_settings' ), 20, 2 );
 
         add_filter( 'dt_post_create_fields', array( $this, 'dt_post_create_fields' ), 50, 2 );
+        add_filter( 'dt_post_update_fields', array( $this, 'dt_post_update_fields' ), 50, 4 );
+        add_filter( 'update_user_metadata', array( $this, 'dt_user_contact_link_guard' ), 10, 4 );
+        add_filter( 'add_user_metadata', array( $this, 'dt_user_contact_link_guard' ), 10, 4 );
+        add_action( 'p2p_created_connection', array( $this, 'dt_mark_unmanaged_membership' ) );
+        add_filter( 'dt_post_create_fields', array( $this, 'dt_strip_membership_mark_on_create' ), 10, 2 );
+        add_filter( 'dt_post_update_fields', array( $this, 'dt_strip_membership_mark_on_update' ), 10, 4 );
 
         //list
         add_filter( 'dt_user_list_filters', array( $this, 'dt_user_list_filters' ), 100, 2 );
@@ -247,6 +253,10 @@ class Disciple_Tools_Team_Module_Base extends DT_Module_Base {
             'from' => $contact_id,
         ));
 
+        $connections = array_filter( $connections, function ( $connection ) {
+            return empty( p2p_get_meta( $connection->p2p_id, 'dt_membership_unmanaged', false ) );
+        } );
+
         $team_ids = array_map( function ( $connection ) {
             return $connection->p2p_to;
         }, $connections );
@@ -271,11 +281,12 @@ class Disciple_Tools_Team_Module_Base extends DT_Module_Base {
             SELECT count(p2p.p2p_to)
             FROM $wpdb->p2p p2p
             JOIN $wpdb->posts p ON (p.ID = p2p.p2p_to AND p.post_type = %s AND p.post_status = 'publish')
-            JOIN $wpdb->p2p p2p2 ON (p2p.p2p_from = p2p2.p2p_to)
+            JOIN $wpdb->p2p p2p2 ON (p2p.p2p_from = p2p2.p2p_to AND p2p2.p2p_type = %s)
             JOIN $wpdb->postmeta pm ON (pm.post_id=p2p2.p2p_from AND meta_key='corresponds_to_user')
             WHERE p2p.p2p_type = CONCAT(%s, '_to_teams')
             AND pm.meta_value = %d
-        ", $post_type, $post_type, $current_user ) );
+            AND NOT EXISTS ( SELECT 1 FROM $wpdb->p2pmeta um WHERE um.p2p_id = p2p2.p2p_id AND um.meta_key = 'dt_membership_unmanaged' )
+        ", $post_type, self::post_type() . '_to_contacts', $post_type, $current_user ) );
 
         return $results;
     }
@@ -408,7 +419,10 @@ class Disciple_Tools_Team_Module_Base extends DT_Module_Base {
                 FROM $wpdb->p2p as user_team
                 JOIN $wpdb->p2p as team_posts on user_team.p2p_to=team_posts.p2p_from
                 WHERE user_team.p2p_from = %d
-            ", $contact_id));
+                AND user_team.p2p_type = %s
+                AND team_posts.p2p_type LIKE %s
+                AND NOT EXISTS ( SELECT 1 FROM $wpdb->p2pmeta um WHERE um.p2p_id = user_team.p2p_id AND um.meta_key = 'dt_membership_unmanaged' )
+            ", $contact_id, self::post_type() . '_to_contacts', '%' . $wpdb->esc_like( '_to_' . self::post_type() )));
 
             // Check if current post_id is in user's list of accessible posts
             foreach ( $accessible_post_ids as $p2p ) {
@@ -444,6 +458,115 @@ class Disciple_Tools_Team_Module_Base extends DT_Module_Base {
             $has_permission = self::can_view_update_post( $has_permission, $post_id );
         }
         return $has_permission;
+    }
+
+    /** Requires permission over the team to add a user's contact to it. */
+    public function dt_post_update_fields( $fields, $post_type, $post_id, $existing_post ){
+        $field_key = 'member_' . $this->post_type;
+        if ( $post_type !== 'contacts' || !get_current_user_id() || !isset( $fields[$field_key]['values'] ) || !is_array( $fields[$field_key]['values'] ) ){
+            return $fields;
+        }
+        if ( !self::is_user_contact( $post_id ) ){
+            return $fields;
+        }
+        $existing_team_ids = array();
+        foreach ( (array) ( is_array( $existing_post ) ? ( $existing_post[$field_key] ?? array() ) : array() ) as $existing_team ){
+            $existing_team_ids[] = (int) ( is_array( $existing_team ) ? ( $existing_team['ID'] ?? 0 ) : ( $existing_team->ID ?? 0 ) );
+        }
+        foreach ( $fields[$field_key]['values'] as $connection_value ){
+            if ( !isset( $connection_value['value'] ) || !empty( $connection_value['delete'] ) ){
+                continue;
+            }
+            $team_id = is_numeric( $connection_value['value'] ) ? (int) $connection_value['value'] : 0;
+            if ( $team_id && in_array( $team_id, $existing_team_ids, true ) ){
+                continue;
+            }
+            $allowed = $team_id ? DT_Posts::can_update( $this->post_type, $team_id ) : current_user_can( 'update_any_' . $this->post_type );
+            if ( !$allowed ){
+                return new WP_Error( __FUNCTION__, 'You do not have permission to add this contact to that team', array( 'status' => 403 ) );
+            }
+        }
+        return $fields;
+    }
+
+    /** Whether the contact belongs to a user. */
+    private static function is_user_contact( $post_id ){
+        global $wpdb;
+        if ( !empty( get_post_meta( $post_id, 'corresponds_to_user', true ) ) ){
+            return true;
+        }
+        return (bool) $wpdb->get_var( $wpdb->prepare(
+            "SELECT user_id FROM $wpdb->usermeta WHERE meta_key = %s AND meta_value = %s LIMIT 1",
+            $wpdb->get_blog_prefix() . 'corresponds_to_contact', (string) $post_id
+        ) );
+    }
+
+    private function strip_membership_mark( $fields, $post_type ){
+        $keys = [];
+        if ( $post_type === 'contacts' ){
+            $keys[] = 'member_teams';
+        }
+        if ( $post_type === $this->post_type ){
+            $keys[] = 'members';
+        }
+        foreach ( $keys as $key ){
+            if ( isset( $fields[$key]['values'] ) && is_array( $fields[$key]['values'] ) ){
+                foreach ( $fields[$key]['values'] as $i => $value ){
+                    if ( is_array( $value ) && isset( $value['meta'] ) ){
+                        unset( $fields[$key]['values'][$i]['meta'] );
+                    }
+                }
+            }
+        }
+        return $fields;
+    }
+    public function dt_strip_membership_mark_on_create( $fields, $post_type ){
+        return is_array( $fields ) ? $this->strip_membership_mark( $fields, $post_type ) : $fields;
+    }
+    public function dt_strip_membership_mark_on_update( $fields, $post_type, $post_id, $existing_post = null ){
+        return is_array( $fields ) ? $this->strip_membership_mark( $fields, $post_type ) : $fields;
+    }
+
+    /** Marks a membership written without permission over the team; a marked membership grants no team access. */
+    public function dt_mark_unmanaged_membership( $p2p_id ){
+        $connection = p2p_get_connection( $p2p_id );
+        if ( !$connection || $connection->p2p_type !== $this->post_type . '_to_contacts' ){
+            return;
+        }
+        if ( !get_current_user_id() || current_user_can( 'update_any_' . $this->post_type ) ){
+            return;
+        }
+        if ( !DT_Posts::can_update( $this->post_type, (int) $connection->p2p_to ) ){
+            p2p_update_meta( $p2p_id, 'dt_membership_unmanaged', 1 );
+        }
+    }
+
+    /** Refuses to link a profile to a contact in teams the acting user has no permission over. */
+    public function dt_user_contact_link_guard( $check, $user_id, $meta_key, $meta_value ){
+        global $wpdb;
+        if ( $check !== null || $meta_key !== $wpdb->get_blog_prefix() . 'corresponds_to_contact' || !is_scalar( $meta_value ) ){
+            return $check;
+        }
+        $contact_id = (int) $meta_value;
+        if ( $contact_id < 1 || !get_current_user_id() || current_user_can( 'update_any_' . $this->post_type ) ){
+            return $check;
+        }
+        if ( (int) get_user_option( 'corresponds_to_contact', $user_id ) === $contact_id ){
+            return $check;
+        }
+        if ( (string) get_post_meta( $contact_id, 'corresponds_to_user', true ) === (string) $user_id && get_post_meta( $contact_id, 'type', true ) === 'user' ){
+            return $check;
+        }
+        $team_ids = $wpdb->get_col( $wpdb->prepare( "SELECT p2p_to FROM $wpdb->p2p WHERE p2p_type = %s AND p2p_from = %d", $this->post_type . '_to_contacts', $contact_id ) );
+        if ( $wpdb->last_error !== '' ){
+            return false;
+        }
+        foreach ( $team_ids as $team_id ){
+            if ( !DT_Posts::can_update( $this->post_type, (int) $team_id ) ){
+                return false;
+            }
+        }
+        return $check;
     }
 
     public static function dt_filter_get_viewable_compact( $result, $post_type, $search_string, $args ) {
