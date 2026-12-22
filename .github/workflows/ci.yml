@@ -2,6 +2,8 @@ name: Tests
 
 on:
   push:
+    branches:
+      - master
   pull_request:
 
 concurrency:
@@ -27,18 +29,14 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        php: ["7.4", "8.0"]
+        php: ['8.2', '8.6']
 
     name: PHP ${{ matrix.php }}
     steps:
-      - uses: actions/checkout@v2
-
-      - uses: actions/setup-node@v2
-        with:
-          node-version: 16.x
+      - uses: actions/checkout@v6
 
       - name: Install PHP
-        uses: shivammathur/setup-php@master
+        uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
 
