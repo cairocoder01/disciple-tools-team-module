@@ -236,7 +236,23 @@ class Disciple_Tools_Team_Module_Base extends DT_Module_Base {
             // disable auto-assignment done by the access module
             unset( $fields['assigned_to'] );
         }
+        // A new contact only joins the teams the current user may add contacts to. Creating a record cannot be refused from this filter, so the other teams are left out.
+        $field_key = 'member_' . $this->post_type;
+        if ( $post_type === 'contacts' && get_current_user_id() && isset( $fields[$field_key]['values'] ) && is_array( $fields[$field_key]['values'] ) ){
+            $fields[$field_key]['values'] = array_values( array_filter( $fields[$field_key]['values'], function ( $connection_value ){
+                return !isset( $connection_value['value'] ) || !empty( $connection_value['delete'] ) || $this->can_add_to_team( $connection_value['value'] );
+            } ) );
+            if ( empty( $fields[$field_key]['values'] ) ){
+                unset( $fields[$field_key] );
+            }
+        }
         return $fields;
+    }
+
+    /** Whether the current user may add a contact to this team (a team ID, or a team given by title). */
+    private function can_add_to_team( $team ){
+        $team_id = is_numeric( $team ) ? (int) $team : 0;
+        return $team_id ? DT_Posts::can_update( $this->post_type, $team_id ) : current_user_can( 'update_any_' . $this->post_type );
     }
 
     private static function get_user_teams() {
@@ -467,8 +483,7 @@ class Disciple_Tools_Team_Module_Base extends DT_Module_Base {
             if ( $team_id && in_array( $team_id, $existing_team_ids, true ) ){
                 continue;
             }
-            $allowed = $team_id ? DT_Posts::can_update( $this->post_type, $team_id ) : current_user_can( 'update_any_' . $this->post_type );
-            if ( !$allowed ){
+            if ( !$this->can_add_to_team( $connection_value['value'] ) ){
                 return new WP_Error( __FUNCTION__, __( 'You do not have permission to add this contact to that team', 'disciple-tools-team-module' ), array( 'status' => 403 ) );
             }
         }
