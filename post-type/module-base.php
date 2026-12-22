@@ -449,13 +449,10 @@ class Disciple_Tools_Team_Module_Base extends DT_Module_Base {
         return $has_permission;
     }
 
-    /** Requires permission over the team to add a user's contact to it. */
+    /** Requires permission over the team to add a contact to it through the contact's team field. */
     public function dt_post_update_fields( $fields, $post_type, $post_id, $existing_post ){
         $field_key = 'member_' . $this->post_type;
         if ( $post_type !== 'contacts' || !get_current_user_id() || !isset( $fields[$field_key]['values'] ) || !is_array( $fields[$field_key]['values'] ) ){
-            return $fields;
-        }
-        if ( !self::is_user_contact( $post_id ) ){
             return $fields;
         }
         $existing_team_ids = array();
@@ -472,22 +469,10 @@ class Disciple_Tools_Team_Module_Base extends DT_Module_Base {
             }
             $allowed = $team_id ? DT_Posts::can_update( $this->post_type, $team_id ) : current_user_can( 'update_any_' . $this->post_type );
             if ( !$allowed ){
-                return new WP_Error( __FUNCTION__, 'You do not have permission to add this contact to that team', array( 'status' => 403 ) );
+                return new WP_Error( __FUNCTION__, __( 'You do not have permission to add this contact to that team', 'disciple-tools-team-module' ), array( 'status' => 403 ) );
             }
         }
         return $fields;
-    }
-
-    /** Whether the contact belongs to a user. */
-    private static function is_user_contact( $post_id ){
-        global $wpdb;
-        if ( !empty( get_post_meta( $post_id, 'corresponds_to_user', true ) ) ){
-            return true;
-        }
-        return (bool) $wpdb->get_var( $wpdb->prepare(
-            "SELECT user_id FROM $wpdb->usermeta WHERE meta_key = %s AND meta_value = %s LIMIT 1",
-            $wpdb->get_blog_prefix() . 'corresponds_to_contact', (string) $post_id
-        ) );
     }
 
     public static function dt_filter_get_viewable_compact( $result, $post_type, $search_string, $args ) {
