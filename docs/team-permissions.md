@@ -38,7 +38,8 @@ Defined in `dt_set_roles_and_permissions()`.
 - **Single records** (`can_view_permission_filter`, `dt_can_update_permission` → `can_view_update_post`): a user with
   `access_specific_teams` may view and update a record assigned to one of their teams.
 - **Teams themselves** (`dt_can_update_permission`): a user with `update_my_teams` may update a team only if they are a
-  member of it. This replaces the theme's answer, so a Team Leader's permission over a team is exactly their membership.
+  member of it. The filter replaces the theme's answer, but the theme's `can_update` returns true for `update_any_teams`
+  and for a team shared with the user before the filter runs, so a share also grants permission over the team.
 - **List filter counts** (`get_my_teams_count`): counts records assigned to the user's teams through membership
   connections only.
 - **Magic link** (`magic-link/templates/assigned-to-team.php`): lists the contacts assigned to the teams of the
@@ -46,8 +47,9 @@ Defined in `dt_set_roles_and_permissions()`.
 
 ## Who may add a contact to a team
 
-"Permission over the team" means `DT_Posts::can_update( 'teams', $team_id )`: `update_any_teams`, or
-`update_my_teams` and membership of that team. A team given by title instead of ID needs `update_any_teams`.
+"Permission over the team" means `DT_Posts::can_update( 'teams', $team_id )`: `update_any_teams`, the team being
+shared with the user, or `update_my_teams` and membership of that team. A team given by title instead of ID needs
+`update_any_teams`.
 The check is `can_add_to_team()`.
 
 | Path | Check | Without permission |
@@ -56,7 +58,7 @@ The check is `can_add_to_team()`.
 | Contact record, `member_teams` update (`dt_post_update_fields`) | `can_add_to_team()` for each team being added | `403` "You do not have permission to add this contact to that team" (#18) |
 | New contact with `member_teams` (`dt_post_create_fields`) | `can_add_to_team()` for each team | Team dropped, contact still created (#18) |
 | New contact created from a team's Members field (`additional_meta.created_from` + `add_connection`) | `can_add_to_team()` on `created_from` | `add_connection` dropped, contact still created without the team |
-| Contact merge | Theme 1.84.0+ runs `update_post` checks as the merging user, so the `member_teams` update check applies | Older themes save the merge without a current user and skip the check |
+| Contact merge | The theme runs the merge's `update_post` as the merging user, so the `member_teams` update check applies to memberships copied from the duplicate | `403`, merge not saved |
 | Server-side code (no current user: cron, CLI, other plugins) | None | Allowed. Callers are trusted |
 
 Removing a contact from a team, and re-sending a team the contact already belongs to, are never checked.
@@ -73,7 +75,7 @@ Hiding a field is not enforcement: keep these server-side checks when that happe
 ### Assumptions this relies on
 
 - **Every membership was written by someone with permission over the team.** That is why existing memberships, and
-  memberships carried over by linking a user to a contact or by merge, are trusted without any stored marker.
+  the memberships a user inherits when linked to a contact, are trusted without any stored marker.
 - **Linking a user to a contact is restricted to user managers.** Whoever can change `corresponds_to_contact` decides
   which memberships a user inherits. This is enforced by the theme, not by this plugin.
 
