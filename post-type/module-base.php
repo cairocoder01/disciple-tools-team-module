@@ -246,6 +246,18 @@ class Disciple_Tools_Team_Module_Base extends DT_Module_Base {
                 unset( $fields[$field_key] );
             }
         }
+        // A contact created from a team's Members field is added to that team after this filter runs, from
+        // additional_meta. Leave that connection out too when the current user may not add contacts to the team.
+        $created_from = $fields['additional_meta']['created_from'] ?? null;
+        $add_connection = $fields['additional_meta']['add_connection'] ?? null;
+        if ( $post_type === 'contacts' && get_current_user_id() && is_numeric( $created_from ) && is_string( $add_connection )
+            && get_post_type( (int) $created_from ) === $this->post_type ){
+            $team_field_settings = DT_Posts::get_post_field_settings( $this->post_type );
+            $is_membership_field = ( $team_field_settings[$add_connection]['p2p_key'] ?? '' ) === $this->post_type . '_to_contacts';
+            if ( $is_membership_field && !$this->can_add_to_team( (int) $created_from ) ){
+                unset( $fields['additional_meta']['add_connection'] );
+            }
+        }
         return $fields;
     }
 
