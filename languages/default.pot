@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-23T14:40:41+00:00\n"
-"Project-Id-Version: Disciple.Tools - Team Module 1.1.5\n"
+"POT-Creation-Date: 2026-12-23T15:44:00+00:00\n"
+"Project-Id-Version: Disciple.Tools - Team Module 1.2.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/disciple-tools-team-module\n"
 "X-Domain: disciple-tools-team-module\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -22,54 +22,54 @@ msgstr ""
 msgid "Teams functionality"
 msgstr ""
 
-#: post-type/module-base.php:58
-#: post-type/module-base.php:74
+#: post-type/module-base.php:93
+#: post-type/module-base.php:109
 msgid "Team"
 msgstr ""
 
-#: post-type/module-base.php:59
-#: post-type/module-base.php:75
-#: post-type/module-base.php:188
+#: post-type/module-base.php:94
+#: post-type/module-base.php:110
+#: post-type/module-base.php:223
 msgid "Teams"
 msgstr ""
 
-#: post-type/module-base.php:111
+#: post-type/module-base.php:146
 msgid "Team Member"
 msgstr ""
 
-#: post-type/module-base.php:117
+#: post-type/module-base.php:152
 msgid "Team Collaborator"
 msgstr ""
 
-#: post-type/module-base.php:124
+#: post-type/module-base.php:159
 msgid "Team Leader"
 msgstr ""
 
-#: post-type/module-base.php:135
+#: post-type/module-base.php:170
 msgid "Teams Admin"
 msgstr ""
 
-#: post-type/module-base.php:175
-#: post-type/module-base.php:224
+#: post-type/module-base.php:210
+#: post-type/module-base.php:259
 msgid "Members"
 msgstr ""
 
-#: post-type/module-base.php:176
+#: post-type/module-base.php:211
 msgid "Which contacts are members of this team."
 msgstr ""
 
-#: post-type/module-base.php:189
+#: post-type/module-base.php:224
 msgid "Which teams interact with and have access to this."
 msgstr ""
 
-#: post-type/module-base.php:203
+#: post-type/module-base.php:238
 msgid "Member of Teams"
 msgstr ""
 
-#: post-type/module-base.php:225
+#: post-type/module-base.php:260
 msgid "Other"
 msgstr ""
 
-#: post-type/module-base.php:487
+#: post-type/module-base.php:534
 msgid "You do not have permission to add this contact to that team"
 msgstr ""
