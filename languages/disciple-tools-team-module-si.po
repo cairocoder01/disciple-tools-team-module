@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: Disciple.Tools - Team Module 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/disciple-tools-"
 "team-module\n"
-"POT-Creation-Date: 2026-12-23T14:40:41+00:00\n"
+"POT-Creation-Date: 2026-12-23T15:44:00+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: Sinhala <https://translate.disciple.tools/projects/disciple-"
@@ -25,52 +25,52 @@ msgstr "කණ්ඩායම් මොඩියුලය"
 msgid "Teams functionality"
 msgstr "කණ්ඩායම් ක්‍රියාකාරිත්වය"
 
-#: post-type/module-base.php:58 post-type/module-base.php:74
+#: post-type/module-base.php:93 post-type/module-base.php:109
 msgid "Team"
 msgstr "කණ්ඩායම"
 
-#: post-type/module-base.php:59 post-type/module-base.php:75
-#: post-type/module-base.php:188
+#: post-type/module-base.php:94 post-type/module-base.php:110
+#: post-type/module-base.php:223
 msgid "Teams"
 msgstr "කණ්ඩායම්"
 
-#: post-type/module-base.php:111
+#: post-type/module-base.php:146
 msgid "Team Member"
 msgstr "කණ්ඩායම් සාමාජික"
 
-#: post-type/module-base.php:117
+#: post-type/module-base.php:152
 msgid "Team Collaborator"
 msgstr "කණ්ඩායම් සහයෝගිකරු"
 
-#: post-type/module-base.php:124
+#: post-type/module-base.php:159
 msgid "Team Leader"
 msgstr "කණ්ඩායම් නායක"
 
-#: post-type/module-base.php:135
+#: post-type/module-base.php:170
 msgid "Teams Admin"
 msgstr "කණ්ඩායම් පරිපාලක"
 
-#: post-type/module-base.php:175 post-type/module-base.php:224
+#: post-type/module-base.php:210 post-type/module-base.php:259
 msgid "Members"
 msgstr "සාමාජිකයින්"
 
-#: post-type/module-base.php:176
+#: post-type/module-base.php:211
 msgid "Which contacts are members of this team."
 msgstr "මෙම කණ්ඩායමේ සාමාජිකයින් වන සම්බන්ධතා මොනවාද."
 
-#: post-type/module-base.php:189
+#: post-type/module-base.php:224
 msgid "Which teams interact with and have access to this."
 msgstr "කුමන කණ්ඩායම් මෙය සමඟ අන්තර්ක්‍රියා කරන්නේද සහ ප්‍රවේශය ඇත්තේද."
 
-#: post-type/module-base.php:203
+#: post-type/module-base.php:238
 msgid "Member of Teams"
 msgstr "කණ්ඩායම්වල සාමාජික"
 
-#: post-type/module-base.php:225
+#: post-type/module-base.php:260
 msgid "Other"
 msgstr "වෙනත්"
 
-#: post-type/module-base.php:487
+#: post-type/module-base.php:534
 msgid "You do not have permission to add this contact to that team"
 msgstr ""
 

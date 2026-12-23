@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: Disciple.Tools - Team Module 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/disciple-tools-"
 "team-module\n"
-"POT-Creation-Date: 2026-12-23T14:40:41+00:00\n"
+"POT-Creation-Date: 2026-12-23T15:44:00+00:00\n"
 "PO-Revision-Date: 2026-01-14 12:00+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: Bosnian <https://translate.disciple.tools/projects/disciple-"
@@ -25,52 +25,52 @@ msgstr "Modul za timove"
 msgid "Teams functionality"
 msgstr "Funkcionalnost timova"
 
-#: post-type/module-base.php:58 post-type/module-base.php:74
+#: post-type/module-base.php:93 post-type/module-base.php:109
 msgid "Team"
 msgstr "Tim"
 
-#: post-type/module-base.php:59 post-type/module-base.php:75
-#: post-type/module-base.php:188
+#: post-type/module-base.php:94 post-type/module-base.php:110
+#: post-type/module-base.php:223
 msgid "Teams"
 msgstr "Timovi"
 
-#: post-type/module-base.php:111
+#: post-type/module-base.php:146
 msgid "Team Member"
 msgstr "Član tima"
 
-#: post-type/module-base.php:117
+#: post-type/module-base.php:152
 msgid "Team Collaborator"
 msgstr "Saradnik tima"
 
-#: post-type/module-base.php:124
+#: post-type/module-base.php:159
 msgid "Team Leader"
 msgstr "Vođa tima"
 
-#: post-type/module-base.php:135
+#: post-type/module-base.php:170
 msgid "Teams Admin"
 msgstr "Administrator timova"
 
-#: post-type/module-base.php:175 post-type/module-base.php:224
+#: post-type/module-base.php:210 post-type/module-base.php:259
 msgid "Members"
 msgstr "Članovi"
 
-#: post-type/module-base.php:176
+#: post-type/module-base.php:211
 msgid "Which contacts are members of this team."
 msgstr "Koji kontakti su članovi ovog tima."
 
-#: post-type/module-base.php:189
+#: post-type/module-base.php:224
 msgid "Which teams interact with and have access to this."
 msgstr "Koji timovi imaju pristup i mogu da komuniciraju s ovim."
 
-#: post-type/module-base.php:203
+#: post-type/module-base.php:238
 msgid "Member of Teams"
 msgstr "Član timova"
 
-#: post-type/module-base.php:225
+#: post-type/module-base.php:260
 msgid "Other"
 msgstr "Ostalo"
 
-#: post-type/module-base.php:487
+#: post-type/module-base.php:534
 msgid "You do not have permission to add this contact to that team"
 msgstr ""
 
