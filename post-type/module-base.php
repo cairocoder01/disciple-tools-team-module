@@ -44,6 +44,7 @@ class Disciple_Tools_Team_Module_Base extends DT_Module_Base {
         add_filter( 'dt_get_post_type_settings', array( $this, 'dt_get_post_type_settings' ), 20, 2 );
 
         add_filter( 'dt_post_create_fields', array( $this, 'dt_post_create_fields' ), 50, 2 );
+        add_filter( 'dt_post_update_fields', array( $this, 'dt_post_update_fields' ), 50, 4 );
 
         //list
         add_filter( 'dt_user_list_filters', array( $this, 'dt_user_list_filters' ), 100, 2 );
@@ -235,7 +236,23 @@ class Disciple_Tools_Team_Module_Base extends DT_Module_Base {
             // disable auto-assignment done by the access module
             unset( $fields['assigned_to'] );
         }
+        // A new contact only joins the teams the current user may add contacts to. Creating a record cannot be refused from this filter, so the other teams are left out.
+        $field_key = 'member_' . $this->post_type;
+        if ( $post_type === 'contacts' && get_current_user_id() && isset( $fields[$field_key]['values'] ) && is_array( $fields[$field_key]['values'] ) ){
+            $fields[$field_key]['values'] = array_values( array_filter( $fields[$field_key]['values'], function ( $connection_value ){
+                return !isset( $connection_value['value'] ) || !empty( $connection_value['delete'] ) || $this->can_add_to_team( $connection_value['value'] );
+            } ) );
+            if ( empty( $fields[$field_key]['values'] ) ){
+                unset( $fields[$field_key] );
+            }
+        }
         return $fields;
+    }
+
+    /** Whether the current user may add a contact to this team (a team ID, or a team given by title). */
+    private function can_add_to_team( $team ){
+        $team_id = is_numeric( $team ) ? (int) $team : 0;
+        return $team_id ? DT_Posts::can_update( $this->post_type, $team_id ) : current_user_can( 'update_any_' . $this->post_type );
     }
 
     private static function get_user_teams() {
@@ -271,11 +288,11 @@ class Disciple_Tools_Team_Module_Base extends DT_Module_Base {
             SELECT count(p2p.p2p_to)
             FROM $wpdb->p2p p2p
             JOIN $wpdb->posts p ON (p.ID = p2p.p2p_to AND p.post_type = %s AND p.post_status = 'publish')
-            JOIN $wpdb->p2p p2p2 ON (p2p.p2p_from = p2p2.p2p_to)
+            JOIN $wpdb->p2p p2p2 ON (p2p.p2p_from = p2p2.p2p_to AND p2p2.p2p_type = %s)
             JOIN $wpdb->postmeta pm ON (pm.post_id=p2p2.p2p_from AND meta_key='corresponds_to_user')
             WHERE p2p.p2p_type = CONCAT(%s, '_to_teams')
             AND pm.meta_value = %d
-        ", $post_type, $post_type, $current_user ) );
+        ", $post_type, self::post_type() . '_to_contacts', $post_type, $current_user ) );
 
         return $results;
     }
@@ -408,7 +425,9 @@ class Disciple_Tools_Team_Module_Base extends DT_Module_Base {
                 FROM $wpdb->p2p as user_team
                 JOIN $wpdb->p2p as team_posts on user_team.p2p_to=team_posts.p2p_from
                 WHERE user_team.p2p_from = %d
-            ", $contact_id));
+                AND user_team.p2p_type = %s
+                AND team_posts.p2p_type LIKE %s
+            ", $contact_id, self::post_type() . '_to_contacts', '%' . $wpdb->esc_like( '_to_' . self::post_type() )));
 
             // Check if current post_id is in user's list of accessible posts
             foreach ( $accessible_post_ids as $p2p ) {
@@ -444,6 +463,31 @@ class Disciple_Tools_Team_Module_Base extends DT_Module_Base {
             $has_permission = self::can_view_update_post( $has_permission, $post_id );
         }
         return $has_permission;
+    }
+
+    /** Requires permission over the team to add a contact to it through the contact's team field. */
+    public function dt_post_update_fields( $fields, $post_type, $post_id, $existing_post ){
+        $field_key = 'member_' . $this->post_type;
+        if ( $post_type !== 'contacts' || !get_current_user_id() || !isset( $fields[$field_key]['values'] ) || !is_array( $fields[$field_key]['values'] ) ){
+            return $fields;
+        }
+        $existing_team_ids = array();
+        foreach ( (array) ( is_array( $existing_post ) ? ( $existing_post[$field_key] ?? array() ) : array() ) as $existing_team ){
+            $existing_team_ids[] = (int) ( is_array( $existing_team ) ? ( $existing_team['ID'] ?? 0 ) : ( $existing_team->ID ?? 0 ) );
+        }
+        foreach ( $fields[$field_key]['values'] as $connection_value ){
+            if ( !isset( $connection_value['value'] ) || !empty( $connection_value['delete'] ) ){
+                continue;
+            }
+            $team_id = is_numeric( $connection_value['value'] ) ? (int) $connection_value['value'] : 0;
+            if ( $team_id && in_array( $team_id, $existing_team_ids, true ) ){
+                continue;
+            }
+            if ( !$this->can_add_to_team( $connection_value['value'] ) ){
+                return new WP_Error( __FUNCTION__, __( 'You do not have permission to add this contact to that team', 'disciple-tools-team-module' ), array( 'status' => 403 ) );
+            }
+        }
+        return $fields;
     }
 
     public static function dt_filter_get_viewable_compact( $result, $post_type, $search_string, $args ) {
