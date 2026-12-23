@@ -145,18 +145,44 @@ class Disciple_Tools_Team_Module_Tab_General {
             : array();
         $required = Disciple_Tools_Team_Module_Base::required_post_types();
 
-        $disabled = array();
-        foreach ( array_keys( $this->get_assignable_post_types() ) as $post_type ) {
+        $assignable = array_keys( $this->get_assignable_post_types() );
+        $previously_disabled = Disciple_Tools_Team_Module_Base::get_disabled_post_types();
+
+        // Keep post types that are switched off but not registered right now (their plugin is inactive), so they stay
+        // off when it comes back.
+        $disabled = array_values( array_diff( $previously_disabled, $assignable ) );
+        foreach ( $assignable as $post_type ) {
             if ( !in_array( $post_type, $enabled, true ) && !in_array( $post_type, $required, true ) ) {
                 $disabled[] = $post_type;
             }
         }
         update_option( Disciple_Tools_Team_Module_Base::DISABLED_POST_TYPES_OPTION, $disabled, true );
+
+        $changed = array_merge( array_diff( $disabled, $previously_disabled ), array_diff( $previously_disabled, $disabled ) );
+        $this->clear_settings_cache( array_intersect( $changed, $assignable ) );
         ?>
         <div class="notice notice-success is-dismissible">
             <p><?php esc_html_e( 'Settings saved.', 'disciple-tools-team-module' ); ?></p>
         </div>
         <?php
+    }
+
+    /**
+     * The theme caches field and post type settings without expiry, so on a site with a persistent object cache the
+     * teams field would otherwise keep its old state. Post type settings are cached per locale: clear every installed one.
+     * @param string[] $post_types
+     */
+    private function clear_settings_cache( $post_types ) {
+        if ( empty( $post_types ) ) {
+            return;
+        }
+        $locales = array_unique( array_merge( array( 'en_US', get_locale(), get_user_locale() ), get_available_languages() ) );
+        foreach ( $post_types as $post_type ) {
+            wp_cache_delete( $post_type . '_field_settings' );
+            foreach ( $locales as $locale ) {
+                wp_cache_delete( $post_type . '_post_type_settings_' . $locale );
+            }
+        }
     }
 
     public function main_column() {
@@ -190,7 +216,7 @@ class Disciple_Tools_Team_Module_Tab_General {
                                     </label>
                                 </p>
                             <?php endforeach; ?>
-                            <p><?php esc_html_e( 'Existing team assignments are kept when a record type is unchecked, and apply again if it is checked again.', 'disciple-tools-team-module' ); ?></p>
+                            <p><?php esc_html_e( 'Existing team assignments are kept when a record type is unchecked, and apply again if it is checked again. While a record type is unchecked, saved filters and links that filter its records by team stop working.', 'disciple-tools-team-module' ); ?></p>
                             <?php submit_button( __( 'Save', 'disciple-tools-team-module' ) ); ?>
                         </td>
                     </tr>

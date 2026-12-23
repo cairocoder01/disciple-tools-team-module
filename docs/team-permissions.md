@@ -31,6 +31,14 @@ including ones registered later. `is_enabled_for_post_type()` is the single chec
   filters below apply to it, so team members see its records only through their other permissions (#8).
 - **Existing assignments are kept.** The `{post_type}_to_teams` rows stay in the database and grant access again when
   the post type is re-enabled. Nothing is deleted on save.
+- **Saved filters and links break while it is off.** A saved filter or list URL that filters a disabled post type by
+  `teams` fails, because the field no longer exists. It works again once the post type is re-enabled.
+- **A post type that is not registered when the page is saved stays as it was.** Its plugin may be inactive; it keeps
+  its saved state for when the plugin comes back.
+- **The "Default Filters" tab is not part of the setting.** Post types without their own `all` tab still get it (with
+  an All filter) from this plugin when teams are switched off for them; only the team filters go.
+- **Saving clears the theme's cached field and post type settings** for the post types that changed, for every
+  installed locale, so the `teams` field updates at once on sites with a persistent object cache.
 
 ## Roles and capabilities
 
