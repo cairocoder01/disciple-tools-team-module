@@ -5,10 +5,11 @@ msgstr ""
 "Project-Id-Version: Disciple.Tools - Team Module 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/disciple-tools-"
 "team-module\n"
-"POT-Creation-Date: 2026-02-18T10:12:35+00:00\n"
+"POT-Creation-Date: 2026-12-23T14:40:41+00:00\n"
 "PO-Revision-Date: 2026-01-14 12:00+0000\n"
 "Last-Translator: Automatically generated\n"
-"Language-Team: Gujarati\n"
+"Language-Team: Gujarati <https://translate.disciple.tools/projects/disciple-"
+"tools/disciple-tools-team-module/gu/>\n"
 "Language: gu\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -24,50 +25,54 @@ msgstr "ટીમ મોડ્યુલ"
 msgid "Teams functionality"
 msgstr "ટીમોની કાર્યક્ષમતા"
 
-#: post-type/module-base.php:57 post-type/module-base.php:73
+#: post-type/module-base.php:58 post-type/module-base.php:74
 msgid "Team"
 msgstr "ટીમ"
 
-#: post-type/module-base.php:58 post-type/module-base.php:74
-#: post-type/module-base.php:187
+#: post-type/module-base.php:59 post-type/module-base.php:75
+#: post-type/module-base.php:188
 msgid "Teams"
 msgstr "ટીમો"
 
-#: post-type/module-base.php:110
+#: post-type/module-base.php:111
 msgid "Team Member"
 msgstr "ટીમ સભ્ય"
 
-#: post-type/module-base.php:116
+#: post-type/module-base.php:117
 msgid "Team Collaborator"
 msgstr "ટીમ સહયોગી"
 
-#: post-type/module-base.php:123
+#: post-type/module-base.php:124
 msgid "Team Leader"
 msgstr "ટીમ લીડર"
 
-#: post-type/module-base.php:134
+#: post-type/module-base.php:135
 msgid "Teams Admin"
 msgstr "ટીમો એડમિન"
 
-#: post-type/module-base.php:174 post-type/module-base.php:223
+#: post-type/module-base.php:175 post-type/module-base.php:224
 msgid "Members"
 msgstr "સભ્યો"
 
-#: post-type/module-base.php:175
+#: post-type/module-base.php:176
 msgid "Which contacts are members of this team."
 msgstr "આ ટીમના સભ્યો કયા સંપર્કો છે."
 
-#: post-type/module-base.php:188
+#: post-type/module-base.php:189
 msgid "Which teams interact with and have access to this."
 msgstr "કઈ ટીમો આની સાથે ક્રિયાપ્રતિક્રિયા કરે છે અને તેની ઍક્સેસ ધરાવે છે."
 
-#: post-type/module-base.php:202
+#: post-type/module-base.php:203
 msgid "Member of Teams"
 msgstr "ટીમોના સભ્ય"
 
-#: post-type/module-base.php:224
+#: post-type/module-base.php:225
 msgid "Other"
 msgstr "અન્ય"
+
+#: post-type/module-base.php:487
+msgid "You do not have permission to add this contact to that team"
+msgstr ""
 
 #~ msgid "Team Contacts"
 #~ msgstr "ટીમ સંપર્કો"
