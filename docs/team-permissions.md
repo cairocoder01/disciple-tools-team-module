@@ -12,12 +12,34 @@ There are no automated tests for these rules yet. The [use cases](#use-cases) be
 | Connection | p2p key | `p2p_from` | `p2p_to` | Fields | Meaning |
 |---|---|---|---|---|---|
 | Membership | `teams_to_contacts` | contact | team | `member_teams` on contacts, `members` on teams | The contact (and the user linked to it) belongs to the team |
-| Assignment | `{post_type}_to_teams` | team | record | `teams` on every other post type | The team has access to the record |
+| Assignment | `{post_type}_to_teams` | team | record | `teams` on every [enabled post type](#which-post-types-teams-apply-to) | The team has access to the record |
 
 A user's teams are read from the membership connections of the contact linked to the user (the user option
 `corresponds_to_contact`). A team's records are the records assigned to it. Only these connections count:
 membership must be `teams_to_contacts`, and assignment must be a key ending in `_to_teams`. Any other connection to a
 team, or from the user's contact, grants nothing (#18).
+
+## Which post types teams apply to
+
+An admin chooses the post types on the plugin's admin page (Extensions (D.T) > Team Module). The option
+`dt_team_module_disabled_post_types` stores the post types switched *off*, so teams apply to every post type by default,
+including ones registered later. `is_enabled_for_post_type()` is the single check; it is false for `teams` itself.
+
+- **Contacts are always on** (`required_post_types()`): membership is stored on contacts, so switching them off would
+  break every team. The checkbox is disabled, and `get_disabled_post_types()` ignores contacts even if they are saved.
+- **A disabled post type** has no `teams` field, no team list filters, and no team-based access: none of the access
+  filters below apply to it, so team members see its records only through their other permissions (#8).
+- **Existing assignments are kept.** The `{post_type}_to_teams` rows stay in the database and grant access again when
+  the post type is re-enabled. Nothing is deleted on save.
+- **Saved filters and links break while it is off.** A saved filter or list URL that filters a disabled post type by
+  `teams` fails, because the field no longer exists. It works again once the post type is re-enabled.
+- **A post type that is not registered when the page is saved stays as it was.** Its plugin may be inactive; it keeps
+  its saved state for when the plugin comes back.
+- **The "Default Filters" tab is not part of the setting.** Post types without their own `all` tab still get it (with
+  an All filter) from this plugin when teams are switched off for them; only the team filters go.
+- **Saving clears the theme's cached field and post type settings** (`{post_type}_field_settings`,
+  `{post_type}_type_settings`, and `{post_type}_post_type_settings_{locale}` for every WordPress and D.T language) for
+  the post types that changed, so the `teams` field updates at once on sites with a persistent object cache.
 
 ## Roles and capabilities
 
@@ -32,6 +54,9 @@ Defined in `dt_set_roles_and_permissions()`.
 | Administrator, D.T Admin | `access_teams`, `create_teams`, `view_any_teams`, `update_any_teams` added | Same as Teams Admin |
 
 ## How access is computed
+
+Team-based access to records (the list query and single record rules) applies only to
+[enabled post types](#which-post-types-teams-apply-to).
 
 - **List queries** (`dt_filter_access_permissions`): for a user with `access_specific_teams` and without
   `view_any_{post_type}`, adds a `teams` condition with the user's team IDs from `get_user_teams()`.
@@ -112,3 +137,7 @@ Set up: team X, team Y; a Team Leader whose contact is a member of Y; a Team Mem
 | 13 | Team Member in X | View a contact connected to X by a non-team connection only | Not allowed |
 | 14 | Team Member in X | List filter "Team" count | Counts only records assigned to the member's teams |
 | 15 | Existing member of X (from before #18) | View records assigned to X | Allowed, unchanged |
+| 16 | Admin | Uncheck groups on the admin page | Groups have no Teams field and no team list filters; contacts keep theirs |
+| 17 | Team Member in X | With groups unchecked, view or list a group assigned to X | Not allowed, not listed |
+| 18 | Team Member in X | Re-check groups, view or list the same group | Allowed and listed again |
+| 19 | Admin | Try to uncheck contacts | Checkbox disabled; contacts stay enabled even if the option lists them |
