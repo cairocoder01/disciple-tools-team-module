@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: Disciple.Tools - Team Module 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/disciple-tools-"
 "team-module\n"
-"POT-Creation-Date: 2026-12-23T14:40:41+00:00\n"
+"POT-Creation-Date: 2026-12-23T15:44:00+00:00\n"
 "PO-Revision-Date: 2024-10-14 03:14+0000\n"
 "Last-Translator: Mike Allbutt <mikeallbutt@gmail.com>\n"
 "Language-Team: Spanish (Latin America) <https://translate.disciple.tools/"
@@ -26,52 +26,52 @@ msgstr "Módulo de equipo"
 msgid "Teams functionality"
 msgstr "Funcionalidad de los equipos"
 
-#: post-type/module-base.php:58 post-type/module-base.php:74
+#: post-type/module-base.php:93 post-type/module-base.php:109
 msgid "Team"
 msgstr "Equipo"
 
-#: post-type/module-base.php:59 post-type/module-base.php:75
-#: post-type/module-base.php:188
+#: post-type/module-base.php:94 post-type/module-base.php:110
+#: post-type/module-base.php:223
 msgid "Teams"
 msgstr "Equipos"
 
-#: post-type/module-base.php:111
+#: post-type/module-base.php:146
 msgid "Team Member"
 msgstr "Miembro del equipo"
 
-#: post-type/module-base.php:117
+#: post-type/module-base.php:152
 msgid "Team Collaborator"
 msgstr "Colaborador de equipo"
 
-#: post-type/module-base.php:124
+#: post-type/module-base.php:159
 msgid "Team Leader"
 msgstr "Líder de equipo"
 
-#: post-type/module-base.php:135
+#: post-type/module-base.php:170
 msgid "Teams Admin"
 msgstr "Administrador de equipos"
 
-#: post-type/module-base.php:175 post-type/module-base.php:224
+#: post-type/module-base.php:210 post-type/module-base.php:259
 msgid "Members"
 msgstr "Miembros"
 
-#: post-type/module-base.php:176
+#: post-type/module-base.php:211
 msgid "Which contacts are members of this team."
 msgstr "Cuáles contactos son miembros de este equipo."
 
-#: post-type/module-base.php:189
+#: post-type/module-base.php:224
 msgid "Which teams interact with and have access to this."
 msgstr "Cuáles equipos tienen interacción y acceso a esto."
 
-#: post-type/module-base.php:203
+#: post-type/module-base.php:238
 msgid "Member of Teams"
 msgstr "Miembro de equipos"
 
-#: post-type/module-base.php:225
+#: post-type/module-base.php:260
 msgid "Other"
 msgstr "Otro"
 
-#: post-type/module-base.php:487
+#: post-type/module-base.php:534
 msgid "You do not have permission to add this contact to that team"
 msgstr ""
 
