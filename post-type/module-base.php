@@ -19,6 +19,41 @@ class Disciple_Tools_Team_Module_Base extends DT_Module_Base {
         return 'teams';
     }
 
+    /**
+     * Option holding the post types an admin has switched teams off for. Storing the disabled ones means a post type
+     * registered later gets teams by default.
+     */
+    const DISABLED_POST_TYPES_OPTION = 'dt_team_module_disabled_post_types';
+
+    /**
+     * Post types teams can never be switched off for: team membership lives on contacts.
+     */
+    public static function required_post_types(){
+        return array( 'contacts' );
+    }
+
+    /**
+     * @return string[] post types the teams field, list filters and team access are switched off for
+     */
+    public static function get_disabled_post_types(){
+        $disabled = get_option( self::DISABLED_POST_TYPES_OPTION, array() );
+        if ( !is_array( $disabled ) ){
+            return array();
+        }
+        return array_values( array_diff( array_filter( $disabled, 'is_string' ), self::required_post_types() ) );
+    }
+
+    /**
+     * Whether records of a post type can be assigned to teams (the `teams` field, the team list filters and team-based
+     * access). Defaults to true for every post type except teams itself.
+     */
+    public static function is_enabled_for_post_type( $post_type ){
+        if ( $post_type === self::post_type() ){
+            return false;
+        }
+        return !in_array( $post_type, self::get_disabled_post_types(), true );
+    }
+
     private static $_instance = null;
     public static function instance() {
         if ( is_null( self::$_instance ) ) {
@@ -182,8 +217,8 @@ class Disciple_Tools_Team_Module_Base extends DT_Module_Base {
                 'icon' => plugin_dir_url( __FILE__ ) . '../assets/team.svg',
                 'show_in_table' => 35,
             );
-        } else {
-            // add a teams field to all post types
+        } else if ( self::is_enabled_for_post_type( $post_type ) ) {
+            // add a teams field to every post type teams are enabled for
             $fields['teams'] = array(
                 'name' => __( 'Teams', 'disciple-tools-team-module' ),
                 'description' => __( 'Which teams interact with and have access to this.', 'disciple-tools-team-module' ),
@@ -315,8 +350,8 @@ class Disciple_Tools_Team_Module_Base extends DT_Module_Base {
 
     //build list page filters
     public static function dt_user_list_filters( $filters, $post_type ){
-        // Add filter to all post types besides teams, in order to filter by team
-        if ( $post_type !== self::post_type() ) {
+        // Add filter to every post type teams are enabled for, in order to filter by team
+        if ( self::is_enabled_for_post_type( $post_type ) ) {
             // dt_write_log( "add teams filter to $post_type" );
             $tab = $post_type === 'contacts' ? 'default' : 'all';
 
@@ -398,7 +433,7 @@ class Disciple_Tools_Team_Module_Base extends DT_Module_Base {
             }
 
             // if has permission access_specific_teams and user.teams matches
-        } else if ( !current_user_can( "view_any_$post_type" ) && current_user_can( 'access_specific_teams' ) ) {
+        } else if ( self::is_enabled_for_post_type( $post_type ) && !current_user_can( "view_any_$post_type" ) && current_user_can( 'access_specific_teams' ) ) {
             //give user permission to all posts their team(s) are assigned to
             $team_ids = self::get_user_teams();
             if ( !empty( $team_ids ) ){
@@ -443,7 +478,7 @@ class Disciple_Tools_Team_Module_Base extends DT_Module_Base {
 
     // access permission
     public static function can_view_permission_filter( $has_permission, $post_id, $post_type ){
-        if ( $post_type !== self::post_type() ) {
+        if ( self::is_enabled_for_post_type( $post_type ) ) {
             if ( current_user_can( 'access_specific_teams' ) ) {
                 //give user permission to all posts their team(s) are assigned to
                 $has_permission = self::can_view_update_post( $has_permission, $post_id );
@@ -458,7 +493,7 @@ class Disciple_Tools_Team_Module_Base extends DT_Module_Base {
                 // dt_write_log( 'can_update: ' . json_encode( $post_id ) . ' | ' . json_encode( $user_teams ) );
                 $has_permission = array_search( $post_id, $user_teams, false ) > -1;
             }
-        } elseif ( current_user_can( 'access_specific_teams' ) ) {
+        } elseif ( self::is_enabled_for_post_type( $post_type ) && current_user_can( 'access_specific_teams' ) ) {
             //give user permission to all posts their team(s) are assigned to
             $has_permission = self::can_view_update_post( $has_permission, $post_id );
         }
