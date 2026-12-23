@@ -29,6 +29,11 @@ jobs:
           cp -r disciple-tools-team-module.php admin assets languages magic-link post-type spinner.svg version-control.json LICENSE SECURITY.md disciple-tools-team-module/
           zip -r disciple-tools-team-module.zip disciple-tools-team-module
       - name: Create Release
+        uses: softprops/action-gh-release@v3
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release create "$GITHUB_REF_NAME" disciple-tools-team-module.zip --title "Release $GITHUB_REF_NAME" --notes ""
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          name: Release ${{ github.ref_name }}
+          draft: false
+          prerelease: false
+          files: ./disciple-tools-team-module.zip
