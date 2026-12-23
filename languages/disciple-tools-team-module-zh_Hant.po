@@ -5,10 +5,12 @@ msgstr ""
 "Project-Id-Version: Disciple.Tools - Team Module 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/disciple-tools-"
 "team-module\n"
-"POT-Creation-Date: 2026-02-18T10:12:35+00:00\n"
+"POT-Creation-Date: 2026-12-23T14:40:41+00:00\n"
 "PO-Revision-Date: 2026-01-14 12:00+0000\n"
 "Last-Translator: Automatically generated\n"
-"Language-Team: Chinese (Traditional)\n"
+"Language-Team: Chinese (Traditional Han script) <https://"
+"translate.disciple.tools/projects/disciple-tools/disciple-tools-team-module/"
+"zh_Hant/>\n"
 "Language: zh_Hant\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -24,50 +26,54 @@ msgstr "團隊模組"
 msgid "Teams functionality"
 msgstr "團隊功能"
 
-#: post-type/module-base.php:57 post-type/module-base.php:73
+#: post-type/module-base.php:58 post-type/module-base.php:74
 msgid "Team"
 msgstr "團隊"
 
-#: post-type/module-base.php:58 post-type/module-base.php:74
-#: post-type/module-base.php:187
+#: post-type/module-base.php:59 post-type/module-base.php:75
+#: post-type/module-base.php:188
 msgid "Teams"
 msgstr "團隊"
 
-#: post-type/module-base.php:110
+#: post-type/module-base.php:111
 msgid "Team Member"
 msgstr "團隊成員"
 
-#: post-type/module-base.php:116
+#: post-type/module-base.php:117
 msgid "Team Collaborator"
 msgstr "團隊協作者"
 
-#: post-type/module-base.php:123
+#: post-type/module-base.php:124
 msgid "Team Leader"
 msgstr "團隊領袖"
 
-#: post-type/module-base.php:134
+#: post-type/module-base.php:135
 msgid "Teams Admin"
 msgstr "團隊管理員"
 
-#: post-type/module-base.php:174 post-type/module-base.php:223
+#: post-type/module-base.php:175 post-type/module-base.php:224
 msgid "Members"
 msgstr "成員"
 
-#: post-type/module-base.php:175
+#: post-type/module-base.php:176
 msgid "Which contacts are members of this team."
 msgstr "哪些聯絡人是此團隊的成員。"
 
-#: post-type/module-base.php:188
+#: post-type/module-base.php:189
 msgid "Which teams interact with and have access to this."
 msgstr "哪些團隊可以互動並存取此項目。"
 
-#: post-type/module-base.php:202
+#: post-type/module-base.php:203
 msgid "Member of Teams"
 msgstr "所屬團隊"
 
-#: post-type/module-base.php:224
+#: post-type/module-base.php:225
 msgid "Other"
 msgstr "其他"
+
+#: post-type/module-base.php:487
+msgid "You do not have permission to add this contact to that team"
+msgstr ""
 
 #~ msgid "Team Contacts"
 #~ msgstr "團隊聯絡人"

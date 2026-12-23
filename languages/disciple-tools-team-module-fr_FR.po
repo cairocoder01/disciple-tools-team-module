@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: Disciple Tools - Team Module\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/disciple-tools-"
 "team-module\n"
-"POT-Creation-Date: 2026-02-18T10:12:35+00:00\n"
+"POT-Creation-Date: 2026-12-23T14:40:41+00:00\n"
 "PO-Revision-Date: 2024-10-12 10:59+0000\n"
 "Last-Translator: Sarah <s.colpart@gmail.com>\n"
 "Language-Team: French <https://translate.disciple.tools/projects/disciple-"
@@ -18,9 +18,8 @@ msgstr ""
 "X-Poedit-Flags-xgettext: --add-comments=translators:\n"
 "X-Poedit-WPHeader: disciple-tools-team-module.php\n"
 "X-Poedit-SourceCharset: UTF-8\n"
-"X-Poedit-KeywordsList: __;_e;_n:1,2;_x:1,2c;_ex:1,2c;_nx:4c,1,2;esc_attr__;"
-"esc_attr_e;esc_attr_x:1,2c;esc_html__;esc_html_e;esc_html_x:1,2c;_n_noop:1,2;"
-"_nx_noop:3c,1,2;__ngettext_noop:1,2\n"
+"X-Poedit-KeywordsList: "
+"__;_e;_n:1,2;_x:1,2c;_ex:1,2c;_nx:4c,1,2;esc_attr__;esc_attr_e;esc_attr_x:1,2c;esc_html__;esc_html_e;esc_html_x:1,2c;_n_noop:1,2;_nx_noop:3c,1,2;__ngettext_noop:1,2\n"
 "X-Poedit-SearchPath-0: .\n"
 "X-Poedit-SearchPathExcluded-0: *.js\n"
 "X-Poedit-SearchPathExcluded-1: */libraries/*\n"
@@ -33,50 +32,54 @@ msgstr "Module Équipes"
 msgid "Teams functionality"
 msgstr "Fonctionnalité des équipes"
 
-#: post-type/module-base.php:57 post-type/module-base.php:73
+#: post-type/module-base.php:58 post-type/module-base.php:74
 msgid "Team"
 msgstr "Équipe"
 
-#: post-type/module-base.php:58 post-type/module-base.php:74
-#: post-type/module-base.php:187
+#: post-type/module-base.php:59 post-type/module-base.php:75
+#: post-type/module-base.php:188
 msgid "Teams"
 msgstr "Équipes"
 
-#: post-type/module-base.php:110
+#: post-type/module-base.php:111
 msgid "Team Member"
 msgstr "Membre d'équipe"
 
-#: post-type/module-base.php:116
+#: post-type/module-base.php:117
 msgid "Team Collaborator"
 msgstr "Collaborateur d'équipe"
 
-#: post-type/module-base.php:123
+#: post-type/module-base.php:124
 msgid "Team Leader"
 msgstr "Chef d'équipe"
 
-#: post-type/module-base.php:134
+#: post-type/module-base.php:135
 msgid "Teams Admin"
 msgstr "Administrateur d'équipes"
 
-#: post-type/module-base.php:174 post-type/module-base.php:223
+#: post-type/module-base.php:175 post-type/module-base.php:224
 msgid "Members"
 msgstr "Membres"
 
-#: post-type/module-base.php:175
+#: post-type/module-base.php:176
 msgid "Which contacts are members of this team."
 msgstr "Contacts qui sont membres de cette équipe."
 
-#: post-type/module-base.php:188
+#: post-type/module-base.php:189
 msgid "Which teams interact with and have access to this."
 msgstr "Équipes qui interagissent avec et ont accès à ceci."
 
-#: post-type/module-base.php:202
+#: post-type/module-base.php:203
 msgid "Member of Teams"
 msgstr "Membre d'équipes"
 
-#: post-type/module-base.php:224
+#: post-type/module-base.php:225
 msgid "Other"
 msgstr "Autre"
+
+#: post-type/module-base.php:487
+msgid "You do not have permission to add this contact to that team"
+msgstr ""
 
 #~ msgid "Team Contacts"
 #~ msgstr "Contacts de l'équipe"
