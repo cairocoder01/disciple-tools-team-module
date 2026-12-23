@@ -37,8 +37,9 @@ including ones registered later. `is_enabled_for_post_type()` is the single chec
   its saved state for when the plugin comes back.
 - **The "Default Filters" tab is not part of the setting.** Post types without their own `all` tab still get it (with
   an All filter) from this plugin when teams are switched off for them; only the team filters go.
-- **Saving clears the theme's cached field and post type settings** for the post types that changed, for every
-  installed locale, so the `teams` field updates at once on sites with a persistent object cache.
+- **Saving clears the theme's cached field and post type settings** (`{post_type}_field_settings`,
+  `{post_type}_type_settings`, and `{post_type}_post_type_settings_{locale}` for every WordPress and D.T language) for
+  the post types that changed, so the `teams` field updates at once on sites with a persistent object cache.
 
 ## Roles and capabilities
 

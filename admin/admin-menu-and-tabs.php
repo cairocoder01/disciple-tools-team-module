@@ -176,9 +176,16 @@ class Disciple_Tools_Team_Module_Tab_General {
         if ( empty( $post_types ) ) {
             return;
         }
-        $locales = array_unique( array_merge( array( 'en_US', get_locale(), get_user_locale() ), get_available_languages() ) );
+        $locales = array_merge( array( 'en_US', get_locale(), get_user_locale() ), get_available_languages() );
+        if ( function_exists( 'dt_get_available_languages' ) ) {
+            // Users choose their language from D.T's translations, which need not be installed WordPress languages.
+            $locales = array_merge( $locales, array_keys( dt_get_available_languages( true ) ) );
+        }
+        $locales = array_unique( $locales );
         foreach ( $post_types as $post_type ) {
             wp_cache_delete( $post_type . '_field_settings' );
+            // get_post_settings() is rebuilt from this cache, which holds the fields as well.
+            wp_cache_delete( $post_type . '_type_settings' );
             foreach ( $locales as $locale ) {
                 wp_cache_delete( $post_type . '_post_type_settings_' . $locale );
             }
