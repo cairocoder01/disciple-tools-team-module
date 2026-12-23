@@ -15,7 +15,7 @@ access filters. Other files:
 - `disciple-tools-team-module.php`: plugin bootstrap, theme version check
 - `post-type/loader.php`: registers the module with `dt_post_type_modules`
 - `magic-link/templates/assigned-to-team.php`: magic link listing a contact's team contacts
-- `admin/admin-menu-and-tabs.php`: admin page
+- `admin/admin-menu-and-tabs.php`: admin page, where admins choose the post types teams apply to
 
 ## Team permissions
 
